@@ -1,0 +1,43 @@
+name: build-mimi-saver
+on:
+  push:
+    branches: [mac-screensaver]
+    paths: ['screensaver/src/**', 'screensaver/media/**', '.github/workflows/build-saver.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build universal .saver
+        working-directory: screensaver
+        run: |
+          set -e
+          B=build/Mimi.saver/Contents
+          mkdir -p $B/MacOS $B/Resources
+          SDK=$(xcrun --show-sdk-path)
+          for A in arm64 x86_64; do
+            swiftc -O -parse-as-library -target $A-apple-macos12.0 -module-name MimiSaver -sdk $SDK \
+              -c src/MimiSaverView.swift -o build/MimiSaver-$A.o
+            xcrun clang -bundle -target $A-apple-macos12.0 -isysroot $SDK \
+              -L$SDK/usr/lib/swift -L/usr/lib/swift \
+              -framework ScreenSaver -framework AVFoundation -framework AppKit -framework QuartzCore \
+              build/MimiSaver-$A.o -o build/MimiSaver-$A
+          done
+          lipo -create build/MimiSaver-arm64 build/MimiSaver-x86_64 -output $B/MacOS/MimiSaver
+          cp src/Info.plist $B/Info.plist
+          cp media/mimi.mp4 $B/Resources/mimi.mp4
+          codesign --force --deep --sign - build/Mimi.saver
+          file $B/MacOS/MimiSaver
+          cd build && ditto -c -k --keepParent Mimi.saver ../dist-Mimi.saver.zip
+      - name: Commit build
+        run: |
+          mkdir -p screensaver/dist
+          mv screensaver/dist-Mimi.saver.zip screensaver/dist/Mimi.saver.zip
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add screensaver/dist/Mimi.saver.zip
+          git commit -m "Build Mimi.saver [skip ci]"
+          git push
