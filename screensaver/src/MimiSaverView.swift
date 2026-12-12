@@ -35,6 +35,7 @@ final class MimiSaverView: ScreenSaverView {
         layer?.addSublayer(pl)
         player = q
         playerLayer = pl
+        q.play()
     }
 
     override func startAnimation() {
@@ -43,7 +44,11 @@ final class MimiSaverView: ScreenSaverView {
     }
     override func stopAnimation() {
         super.stopAnimation()
-        player?.pause()
+    }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        playerLayer?.frame = bounds
+        player?.play()
     }
     override func layout() {
         super.layout()
