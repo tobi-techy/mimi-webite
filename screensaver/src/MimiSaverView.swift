@@ -19,7 +19,7 @@ final class MimiSaverView: ScreenSaverView {
 
     private func setup() {
         wantsLayer = true
-        layer?.backgroundColor = NSColor(calibratedRed: 16/255, green: 16/255, blue: 16/255, alpha: 1).cgColor
+        layer?.backgroundColor = NSColor(calibratedRed: 240/255, green: 236/255, blue: 229/255, alpha: 1).cgColor
         animationTimeInterval = 1.0 / 30.0
         let bundle = Bundle(for: MimiSaverView.self)
         guard let url = bundle.url(forResource: "mimi", withExtension: "mp4") else { return }
