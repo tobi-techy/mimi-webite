@@ -20,11 +20,8 @@ jobs:
           SDK=$(xcrun --show-sdk-path)
           for A in arm64 x86_64; do
             swiftc -O -parse-as-library -target $A-apple-macos12.0 -module-name MimiSaver -sdk $SDK \
-              -c src/MimiSaverView.swift -o build/MimiSaver-$A.o
-            xcrun clang -bundle -target $A-apple-macos12.0 -isysroot $SDK \
-              -L$SDK/usr/lib/swift -L/usr/lib/swift \
               -framework ScreenSaver -framework AVFoundation -framework AppKit -framework QuartzCore \
-              build/MimiSaver-$A.o -o build/MimiSaver-$A
+              -Xlinker -bundle src/MimiSaverView.swift -o build/MimiSaver-$A
           done
           lipo -create build/MimiSaver-arm64 build/MimiSaver-x86_64 -output $B/MacOS/MimiSaver
           cp src/Info.plist $B/Info.plist
